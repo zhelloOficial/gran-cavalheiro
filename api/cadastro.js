@@ -67,8 +67,9 @@ module.exports = async function handler(req, res) {
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Quem recebe os pedidos de agendamento.
-const DESTINO = ["Business.sowers@gmail.com", "eo258984@gmail.com"];
+// Quem recebe os pedidos. Sem domínio verificado o Resend só entrega na dona da conta;
+// o Gmail dela encaminha pra Gran.
+const DESTINO = ["zhelloone@gmail.com"];
 
 // Pedido de agendamento por e-mail (Resend). A chave fica só na env.
 async function sendEmail(p) {
