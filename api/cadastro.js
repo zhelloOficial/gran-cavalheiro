@@ -67,12 +67,14 @@ module.exports = async function handler(req, res) {
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Pedido de agendamento por e-mail (Resend). Chave e destino só na env.
+// Quem recebe os pedidos de agendamento.
+const DESTINO = ["Business.sowers@gmail.com", "eo258984@gmail.com"];
+
+// Pedido de agendamento por e-mail (Resend). A chave fica só na env.
 async function sendEmail(p) {
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.GRAN_EMAIL_TO;
-  if (!key || !to) {
-    console.error("[cadastro] RESEND_API_KEY ou GRAN_EMAIL_TO não configurada");
+  if (!key) {
+    console.error("[cadastro] RESEND_API_KEY não configurada");
     return false;
   }
   const rows = [["Nome", p.nome], ["WhatsApp", p.telefone], ["E-mail", p.email], ["Aniversário", p.nascimento]]
@@ -94,7 +96,7 @@ async function sendEmail(p) {
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
       body: JSON.stringify({
         from: process.env.GRAN_EMAIL_FROM || "Gran Cavalheiro <onboarding@resend.dev>",
-        to: to.split(",").map((s) => s.trim()).filter(Boolean),
+        to: DESTINO,
         reply_to: p.email || undefined,
         subject: `Agendamento: ${p.nome}${quando ? " (" + quando + ")" : ""}`,
         html,
