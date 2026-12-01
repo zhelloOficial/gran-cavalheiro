@@ -67,9 +67,12 @@ module.exports = async function handler(req, res) {
 
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Quem recebe os pedidos. Sem domínio verificado o Resend só entrega na dona da conta;
-// o Gmail dela encaminha pra Gran.
-const DESTINO = ["zhelloone@gmail.com"];
+// Quem recebe os pedidos (uso interno). Sai do domínio da Zhello; enquanto o Resend não
+// verificar o domínio, cai no remetente de teste, que só entrega na dona da conta.
+const ENVIO = [
+  { from: "Gran Cavalheiro <agendamento@zhello.com.br>", to: ["Business.sowers@gmail.com", "eo258984@gmail.com"] },
+  { from: "Gran Cavalheiro <onboarding@resend.dev>", to: ["zhelloone@gmail.com"] },
+];
 
 // Pedido de agendamento por e-mail (Resend). A chave fica só na env.
 async function sendEmail(p) {
@@ -91,23 +94,25 @@ async function sendEmail(p) {
     `<p style="margin-top:20px"><a href="${esc(wa)}">Responder no WhatsApp</a></p>` +
     "<p style=\"color:#666\">Confira o horário no Cash Barber e confirme com o cliente.</p></div>";
   const quando = (p.respostas || []).filter((r) => r.pergunta === "Dia" || r.pergunta === "Horário").map((r) => r.resposta).join(", ");
-  try {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        from: process.env.GRAN_EMAIL_FROM || "Gran Cavalheiro <onboarding@resend.dev>",
-        to: DESTINO,
-        reply_to: p.email || undefined,
-        subject: `Agendamento: ${p.nome}${quando ? " (" + quando + ")" : ""}`,
-        html,
-      }),
-      signal: AbortSignal.timeout(10000),
-    });
-    if (r.ok) return true;
-    console.error("[cadastro] Resend recusou:", r.status, await r.text().catch(() => ""));
-  } catch (err) {
-    console.error("[cadastro] Resend fora do ar:", err && err.message);
+  for (const envio of ENVIO) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          from: envio.from,
+          to: envio.to,
+          reply_to: p.email || undefined,
+          subject: `Agendamento: ${p.nome}${quando ? " (" + quando + ")" : ""}`,
+          html,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (r.ok) return true;
+      console.error("[cadastro] Resend recusou:", envio.from, r.status, await r.text().catch(() => ""));
+    } catch (err) {
+      console.error("[cadastro] Resend fora do ar:", err && err.message);
+    }
   }
   return false;
 }
