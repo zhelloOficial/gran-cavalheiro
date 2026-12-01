@@ -479,7 +479,7 @@
     backBtn.hidden = step === 1;
     if (step === TOTAL) {
       // No celular cabe só "Confirmar": o resto some pelo CSS.
-      nextLabel.replaceChildren(document.createTextNode("Confirmar"), el("span", "cad__more", " no WhatsApp"));
+      nextLabel.replaceChildren(document.createTextNode("Confirmar"), el("span", "cad__more", " agendamento"));
     } else {
       nextLabel.textContent = "Continuar";
     }
@@ -543,40 +543,50 @@
     confirmBooking();
   });
 
+  // Manda o pedido pra Gran por e-mail (api/cadastro). Falhou: oferece o WhatsApp com tudo escrito.
   function confirmBooking() {
-    var url = waUrl();
-    // Abre o WhatsApp no mesmo clique (fora dele o navegador bloqueia a janela).
-    var win = window.open(url, "_blank");
-    if (win) { try { win.opener = null; } catch (err) { /* outra origem */ } }
-    document.getElementById("done-wa").href = url;
-    saveLead();
-    if (typeof window.fbq === "function") window.fbq("track", "Lead");
-    done();
-    if (!win) window.location.href = url;
+    sending = true;
+    nextBtn.disabled = true;
+    nextLabel.textContent = "Enviando...";
+    var respostas = summaryRows().slice(4).map(function (row) { return { pergunta: row[0], resposta: row[1] }; });
+    fetch("/api/cadastro", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        nome: form.elements.nome.value.trim(),
+        email: form.elements.email.value.trim(),
+        telefone: phone.value,
+        nascimento: birth.value,
+        comoConheceu: "Site",
+        respostas: respostas,
+        empresa: form.elements.empresa.value,
+        origem: origem,
+      }),
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return r.ok && d.ok; }); })
+      .catch(function () { return false; })
+      .then(function (ok) {
+        sending = false;
+        nextBtn.disabled = false;
+        if (ok) {
+          if (typeof window.fbq === "function") window.fbq("track", "Lead");
+          done();
+          return;
+        }
+        render("next");
+        geral.replaceChildren(
+          document.createTextNode("Não deu pra enviar agora. "),
+          linkWa()
+        );
+      });
   }
 
-  // Guarda o pedido no VP (interno). Não segura o cliente: falhou, o WhatsApp já abriu.
-  function saveLead() {
-    var respostas = summaryRows().slice(4).map(function (row) { return { pergunta: row[0], resposta: row[1] }; });
-    try {
-      fetch("/api/cadastro", {
-        method: "POST",
-        keepalive: true,
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          nome: form.elements.nome.value.trim(),
-          email: form.elements.email.value.trim(),
-          telefone: phone.value,
-          nascimento: birth.value,
-          comoConheceu: "Site",
-          respostas: respostas,
-          empresa: form.elements.empresa.value,
-          origem: origem,
-        }),
-      }).catch(function () {});
-    } catch (err) {
-      // Sem fetch com keepalive: o pedido segue pelo WhatsApp mesmo assim.
-    }
+  function linkWa() {
+    var a = el("a", "", "Mandar pelo WhatsApp");
+    a.href = waUrl();
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
   }
 
   function done() {
