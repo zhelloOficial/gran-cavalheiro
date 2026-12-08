@@ -25,6 +25,7 @@
   var svcBox = document.getElementById("f-servico");
   var unitBox = document.getElementById("f-unidade");
   var svcHint = document.getElementById("svc-hint");
+  var svcQ = document.getElementById("svc-q");
   var svcLoading = document.getElementById("svc-loading");
   var barberBox = document.getElementById("f-barbeiro");
   var dayBox = document.getElementById("f-dia");
@@ -165,10 +166,28 @@
   // Batel e Cabral) e a `unidade` de cada barbeiro.
   function units() { return (catalog && catalog.unidades) || []; }
   function hasUnits() { return units().length > 1; }
+  // Primeiro a unidade; escolhida, a etapa vira a pergunta do serviço e a
+  // unidade fica só citada no texto, com "trocar" pra voltar.
+  function renderQuestion() {
+    var askUnit = hasUnits() && !pick.unidade;
+    unitBox.hidden = !askUnit;
+    svcQ.innerHTML = askUnit ? "Qual unidade <em>fica melhor?</em>" : "Qual serviço <em>deseja agendar?</em>";
+    svcHint.replaceChildren();
+    if (askUnit) { svcHint.textContent = "Escolha onde você quer ser atendido."; return; }
+    if (!hasUnits()) { svcHint.textContent = "Escolha um. O tempo e o valor aparecem do lado."; return; }
+    svcHint.append("Unidade " + pick.unidade + ". ");
+    var swap = el("button", "step__swap", "Trocar");
+    swap.type = "button";
+    swap.addEventListener("click", function () {
+      pick.unidade = "";
+      renderUnits();
+      renderServices();
+    });
+    svcHint.appendChild(swap);
+  }
   function renderUnits() {
-    unitBox.hidden = !hasUnits();
+    renderQuestion();
     if (!hasUnits()) return;
-    svcHint.textContent = "Escolha a unidade e o serviço. O tempo e o valor aparecem do lado.";
     unitBox.replaceChildren();
     units().forEach(function (u) {
       unitBox.appendChild(option("unidade", u, pick.unidade === u, el("span", "", u)));
@@ -185,6 +204,7 @@
     if (pick.servico && !barbersFor(pick.servico).length) pick.servico = null;
     setErr("unidade", "");
     setErr("servico", "");
+    renderQuestion();
     renderServices();
   });
 
