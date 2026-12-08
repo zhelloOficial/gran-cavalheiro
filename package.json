@@ -1,0 +1,5 @@
+{
+  "name": "gran-cavalheiro-site",
+  "private": true,
+  "scripts": { "test": "node check-cadastro.js" }
+}
