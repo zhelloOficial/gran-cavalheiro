@@ -1,5 +1,5 @@
-// Agendamento em 7 etapas (2026-11-25): nome, contato, aniversário (o mesmo
-// cadastro do Cash Barber), unidade e serviço, barbeiro, dia e hora livres, e
+// Agendamento em 7 etapas (alinhado ao JP): unidade e serviço, nome, contato,
+// aniversário (o mesmo cadastro do Cash Barber), barbeiro, dia e hora livres, e
 // confirmação. Os horários vêm do Venda Perfeita (/api/agenda), que já sabe o
 // que está ocupado no Cash Barber. No fim abre o WhatsApp da Gran com tudo
 // escrito e guarda o lead no VP (/api/cadastro). Quem marca no Cash Barber é a
@@ -427,7 +427,7 @@
     }
   }
 
-  var FIELDS = { 1: ["nome"], 2: ["telefone", "email"], 3: ["nascimento"], 4: ["unidade", "servico"], 5: [], 6: ["hora"], 7: [] };
+  var FIELDS = { 1: ["unidade", "servico"], 2: ["nome"], 3: ["telefone", "email"], 4: ["nascimento"], 5: [], 6: ["hora"], 7: [] };
   var RULES = {
     nome: function () { return form.elements.nome.value.trim().split(/\s+/).filter(Boolean).length < 2 ? "Escreva nome e sobrenome." : ""; },
     telefone: function () { var t = digits(phone.value); return t.length < 10 || t.length > 11 ? "Use DDD + número." : ""; },
@@ -466,7 +466,7 @@
     return firstBad;
   }
 
-  function phase(s) { return s <= 3 ? 1 : s <= 5 ? 2 : s === 6 ? 3 : 4; }
+  function phase(s) { return s === 1 ? 1 : s <= 4 ? 2 : s <= 6 ? 3 : 4; }
 
   function render(dir) {
     form.setAttribute("data-dir", dir || "next");
@@ -485,7 +485,7 @@
     }
     var ph = phase(step);
     stepN.textContent = ph;
-    document.getElementById("step-name").textContent = ["Você", "Serviço", "Horário", "Confirmar"][ph - 1];
+    document.getElementById("step-name").textContent = ["Serviço", "Você", "Horário", "Confirmar"][ph - 1];
     bar.style.width = (step / TOTAL) * 100 + "%";
     barWrap.setAttribute("aria-valuenow", ph);
     for (var d = 0; d < dots.length; d++) {
@@ -496,7 +496,7 @@
   }
 
   function enter(s) {
-    if (s === 4) loadCatalog();
+    if (s === 1) loadCatalog();
     if (s === 5) renderBarbers();
     if (s === 6) loadDays();
     if (s === 7) renderSummary();
@@ -536,7 +536,7 @@
     var bad = checkStep(step);
     if (bad) { focusField(bad); return; }
     if (step < TOTAL) {
-      if (step === 4 && !catalog) { geral.textContent = catalogError || "Espere os serviços carregarem."; return; }
+      if (step === 1 && !catalog) { geral.textContent = catalogError || "Espere os serviços carregarem."; return; }
       go(nextFrom(step), "next");
       return;
     }
@@ -603,6 +603,6 @@
 
   render("next");
   steps[0].classList.remove("is-in");
-  // Os serviços já vêm carregando enquanto a pessoa preenche os dados.
+  // Primeira tela é o serviço: o catálogo carrega ao abrir a página.
   loadCatalog();
 })();

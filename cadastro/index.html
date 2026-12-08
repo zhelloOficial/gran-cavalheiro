@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="/assets/img/chair-warm.webp">
 <link rel="stylesheet" href="/styles.css?v=12">
-<link rel="stylesheet" href="/cadastro/cadastro.css?v=5">
+<link rel="stylesheet" href="/cadastro/cadastro.css?v=6">
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','1939387330380285');fbq('track','PageView');
@@ -42,11 +42,11 @@ fbq('init','1939387330380285');fbq('track','PageView');
     <div class="cad__pitch">
       <p class="cad__kicker">Batel · Cabral · Curitiba</p>
       <p class="d cad__headline">Sua cadeira<br><em>te espera</em></p>
-      <p class="cad__sub">Seus dados, o serviço e um horário livre. A Gran confirma com você pelo WhatsApp.</p>
+      <p class="cad__sub">O serviço, seus dados e um horário livre. A Gran confirma com você pelo WhatsApp.</p>
     </div>
     <ol class="cad__steps" aria-hidden="true">
-      <li data-dot="1"><span>01</span>Você</li>
-      <li data-dot="2"><span>02</span>Serviço</li>
+      <li data-dot="1"><span>01</span>Serviço</li>
+      <li data-dot="2"><span>02</span>Você</li>
       <li data-dot="3"><span>03</span>Horário</li>
       <li data-dot="4"><span>04</span>Confirmar</li>
     </ol>
@@ -55,12 +55,22 @@ fbq('init','1939387330380285');fbq('track','PageView');
   <main class="cad__main">
     <div class="cad__panel">
       <div class="cad__progress" id="progress">
-        <p class="cad__count" aria-live="polite">Etapa <b id="step-n">1</b> de 4 · <span id="step-name">Você</span></p>
+        <p class="cad__count" aria-live="polite">Etapa <b id="step-n">1</b> de 4 · <span id="step-name">Serviço</span></p>
         <div class="cad__bar" role="progressbar" aria-label="Progresso do agendamento" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><i id="bar"></i></div>
       </div>
 
       <form id="signup" class="cad__form" novalidate>
         <fieldset class="step" data-step="1">
+          <legend class="step__q">Qual <em>serviço?</em></legend>
+          <p class="step__hint" id="svc-hint">Escolha um. O tempo e o valor aparecem do lado.</p>
+          <div class="tiles units" id="f-unidade" role="radiogroup" aria-label="Unidade" hidden></div>
+          <p class="field__err" id="e-unidade" aria-live="polite"></p>
+          <div class="svc" id="f-servico" role="radiogroup" aria-label="Serviço"></div>
+          <p class="cad__loading" id="svc-loading">Carregando os serviços...</p>
+          <p class="field__err" id="e-servico" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="step" data-step="2" hidden>
           <legend class="step__q">Como a gente <em>te chama?</em></legend>
           <p class="step__hint">Nome e sobrenome, do jeito que você gosta.</p>
           <div class="field">
@@ -70,7 +80,7 @@ fbq('init','1939387330380285');fbq('track','PageView');
           </div>
         </fieldset>
 
-        <fieldset class="step" data-step="2" hidden>
+        <fieldset class="step" data-step="3" hidden>
           <legend class="step__q">Onde a gente <em>te acha?</em></legend>
           <p class="step__hint">Pra confirmar horário e avisar de novidade. Sem spam.</p>
           <div class="field">
@@ -85,7 +95,7 @@ fbq('init','1939387330380285');fbq('track','PageView');
           </div>
         </fieldset>
 
-        <fieldset class="step" data-step="3" hidden>
+        <fieldset class="step" data-step="4" hidden>
           <legend class="step__q">Quando é seu <em>aniversário?</em></legend>
           <p class="step__hint">Dia, mês e ano.</p>
           <div class="field">
@@ -93,16 +103,6 @@ fbq('init','1939387330380285');fbq('track','PageView');
             <input id="f-nascimento" name="nascimento" type="text" autocomplete="bday" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" required>
             <p class="field__err" id="e-nascimento" aria-live="polite"></p>
           </div>
-        </fieldset>
-
-        <fieldset class="step" data-step="4" hidden>
-          <legend class="step__q">Qual <em>serviço?</em></legend>
-          <p class="step__hint" id="svc-hint">Escolha um. O tempo e o valor aparecem do lado.</p>
-          <div class="tiles units" id="f-unidade" role="radiogroup" aria-label="Unidade" hidden></div>
-          <p class="field__err" id="e-unidade" aria-live="polite"></p>
-          <div class="svc" id="f-servico" role="radiogroup" aria-label="Serviço"></div>
-          <p class="cad__loading" id="svc-loading">Carregando os serviços...</p>
-          <p class="field__err" id="e-servico" aria-live="polite"></p>
         </fieldset>
 
         <fieldset class="step" data-step="5" hidden>
@@ -156,6 +156,6 @@ fbq('init','1939387330380285');fbq('track','PageView');
   </main>
 </div>
 
-<script src="/cadastro-form.js?v=5"></script>
+<script src="/cadastro-form.js?v=6"></script>
 </body>
 </html>
