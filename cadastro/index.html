@@ -45,8 +45,8 @@ fbq('init','1939387330380285');fbq('track','PageView');
       <p class="cad__sub">O serviço, seus dados e um horário livre. A Gran confirma com você pelo WhatsApp.</p>
     </div>
     <ol class="cad__steps" aria-hidden="true">
-      <li data-dot="1"><span>01</span>Serviço</li>
-      <li data-dot="2"><span>02</span>Você</li>
+      <li data-dot="1"><span>01</span>Unidade</li>
+      <li data-dot="2"><span>02</span>Serviço</li>
       <li data-dot="3"><span>03</span>Horário</li>
       <li data-dot="4"><span>04</span>Confirmar</li>
     </ol>
@@ -55,22 +55,29 @@ fbq('init','1939387330380285');fbq('track','PageView');
   <main class="cad__main">
     <div class="cad__panel">
       <div class="cad__progress" id="progress">
-        <p class="cad__count" aria-live="polite">Etapa <b id="step-n">1</b> de 4 · <span id="step-name">Serviço</span></p>
+        <p class="cad__count" aria-live="polite">Etapa <b id="step-n">1</b> de 4 · <span id="step-name">Unidade</span></p>
         <div class="cad__bar" role="progressbar" aria-label="Progresso do agendamento" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><i id="bar"></i></div>
       </div>
 
       <form id="signup" class="cad__form" novalidate>
         <fieldset class="step" data-step="1">
-          <legend class="step__q" id="svc-q">Qual serviço <em>deseja agendar?</em></legend>
-          <p class="step__hint" id="svc-hint">Escolha um. O tempo e o valor aparecem do lado.</p>
-          <div class="tiles units" id="f-unidade" role="radiogroup" aria-label="Unidade" hidden></div>
+          <legend class="step__q">Qual unidade <em>fica melhor?</em></legend>
+          <p class="step__hint">Escolha a unidade para continuar seu agendamento.</p>
+          <div class="tiles units" id="f-unidade" role="radiogroup" aria-label="Unidade"></div>
+          <p class="cad__loading" id="unit-loading">Carregando as unidades...</p>
           <p class="field__err" id="e-unidade" aria-live="polite"></p>
+        </fieldset>
+
+        <fieldset class="step" data-step="2" hidden>
+          <legend class="step__q">Qual serviço <em>deseja agendar?</em></legend>
+          <p class="step__hint">Escolha o serviço desejado e veja o tempo e o valor.</p>
+          <p class="urge"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg><span><b>Não deixe pra última hora.</b> Agende com tranquilidade e garanta seu horário, conforto e qualidade.</span></p>
           <div class="svc" id="f-servico" role="radiogroup" aria-label="Serviço"></div>
           <p class="cad__loading" id="svc-loading">Carregando os serviços...</p>
           <p class="field__err" id="e-servico" aria-live="polite"></p>
         </fieldset>
 
-        <fieldset class="step" data-step="2" hidden>
+        <fieldset class="step" data-step="3" hidden>
           <legend class="step__q">Como a gente <em>te chama?</em></legend>
           <p class="step__hint">Nome e sobrenome, do jeito que você gosta.</p>
           <div class="field">
@@ -80,7 +87,7 @@ fbq('init','1939387330380285');fbq('track','PageView');
           </div>
         </fieldset>
 
-        <fieldset class="step" data-step="3" hidden>
+        <fieldset class="step" data-step="4" hidden>
           <legend class="step__q">Onde a gente <em>te acha?</em></legend>
           <p class="step__hint">Pra confirmar horário e avisar de novidade. Sem spam.</p>
           <div class="field">
@@ -95,7 +102,7 @@ fbq('init','1939387330380285');fbq('track','PageView');
           </div>
         </fieldset>
 
-        <fieldset class="step" data-step="4" hidden>
+        <fieldset class="step" data-step="5" hidden>
           <legend class="step__q">Quando é seu <em>aniversário?</em></legend>
           <p class="step__hint">Dia, mês e ano.</p>
           <div class="field">
@@ -105,14 +112,14 @@ fbq('init','1939387330380285');fbq('track','PageView');
           </div>
         </fieldset>
 
-        <fieldset class="step" data-step="5" hidden>
+        <fieldset class="step" data-step="6" hidden>
           <legend class="step__q">Com <em>quem?</em></legend>
           <p class="step__hint">Sem preferência mostra mais horários.</p>
           <div class="tiles" id="f-barbeiro" role="radiogroup" aria-label="Barbeiro"></div>
           <p class="field__err" id="e-barbeiro" aria-live="polite"></p>
         </fieldset>
 
-        <fieldset class="step" data-step="6" hidden>
+        <fieldset class="step" data-step="7" hidden>
           <legend class="step__q">Qual <em>dia e horário?</em></legend>
           <p class="step__hint">Só aparece o que está livre agora.</p>
           <div class="days" id="f-dia" role="radiogroup" aria-label="Dia"></div>
@@ -121,7 +128,7 @@ fbq('init','1939387330380285');fbq('track','PageView');
           <p class="field__err" id="e-hora" aria-live="polite"></p>
         </fieldset>
 
-        <fieldset class="step" data-step="7" hidden>
+        <fieldset class="step" data-step="8" hidden>
           <legend class="step__q">Confere <em>se está certo</em></legend>
           <p class="step__hint">Ao confirmar, o pedido vai direto pra Gran, que confirma o horário com você pelo WhatsApp.</p>
           <dl class="sum" id="resumo"></dl>

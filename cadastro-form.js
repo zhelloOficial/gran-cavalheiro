@@ -1,4 +1,4 @@
-// Agendamento em 7 etapas (alinhado ao JP): unidade e serviço, nome, contato,
+// Agendamento em 8 etapas (alinhado ao JP): unidade, serviço, nome, contato,
 // aniversário (o mesmo cadastro do Cash Barber), barbeiro, dia e hora livres, e
 // confirmação. Os horários vêm do Venda Perfeita (/api/agenda), que já sabe o
 // que está ocupado no Cash Barber. No fim abre o WhatsApp da Gran com tudo
@@ -9,7 +9,7 @@
   if (!form) return;
 
   var WHATSAPP = "5541988697721";
-  var TOTAL = 7;
+  var TOTAL = 8;
   var DAYS_AHEAD = 30;
   var step = 1;
   var sending = false;
@@ -24,8 +24,7 @@
   var dots = document.querySelectorAll("[data-dot]");
   var svcBox = document.getElementById("f-servico");
   var unitBox = document.getElementById("f-unidade");
-  var svcHint = document.getElementById("svc-hint");
-  var svcQ = document.getElementById("svc-q");
+  var unitLoading = document.getElementById("unit-loading");
   var svcLoading = document.getElementById("svc-loading");
   var barberBox = document.getElementById("f-barbeiro");
   var dayBox = document.getElementById("f-dia");
@@ -144,20 +143,24 @@
     catalogLoading = true;
     svcLoading.hidden = false;
     svcLoading.textContent = "Carregando os serviços...";
+    unitLoading.hidden = false;
+    unitLoading.textContent = "Carregando as unidades...";
     api({ op: "catalogo" }).then(function (res) {
       catalogLoading = false;
       if (!res.ok || !res.d.data || !res.d.data.servicos || !res.d.data.servicos.length) {
         catalogError = (res.d && res.d.error) || "Não deu pra carregar os serviços agora.";
-        svcLoading.textContent = catalogError + " Fale com a gente pelo WhatsApp.";
+        svcLoading.textContent = unitLoading.textContent = catalogError + " Fale com a gente pelo WhatsApp.";
         return;
       }
       catalog = res.d.data;
       catalogError = "";
       svcLoading.hidden = true;
-      // Uma unidade só: já vale ela.
+      unitLoading.hidden = true;
+      // Uma unidade só: já vale ela, e a etapa da unidade é pulada.
       if (units().length === 1) pick.unidade = units()[0];
       renderUnits();
       renderServices();
+      if (step === 1 && !hasUnits()) go(2, "next");
     });
   }
 
@@ -166,27 +169,7 @@
   // Batel e Cabral) e a `unidade` de cada barbeiro.
   function units() { return (catalog && catalog.unidades) || []; }
   function hasUnits() { return units().length > 1; }
-  // Primeiro a unidade; escolhida, a etapa vira a pergunta do serviço e a
-  // unidade fica só citada no texto, com "trocar" pra voltar.
-  function renderQuestion() {
-    var askUnit = hasUnits() && !pick.unidade;
-    unitBox.hidden = !askUnit;
-    svcQ.innerHTML = askUnit ? "Qual unidade <em>fica melhor?</em>" : "Qual serviço <em>deseja agendar?</em>";
-    svcHint.replaceChildren();
-    if (askUnit) { svcHint.textContent = "Escolha onde você quer ser atendido."; return; }
-    if (!hasUnits()) { svcHint.textContent = "Escolha um. O tempo e o valor aparecem do lado."; return; }
-    svcHint.append("Unidade " + pick.unidade + ". ");
-    var swap = el("button", "step__swap", "Trocar");
-    swap.type = "button";
-    swap.addEventListener("click", function () {
-      pick.unidade = "";
-      renderUnits();
-      renderServices();
-    });
-    svcHint.appendChild(swap);
-  }
   function renderUnits() {
-    renderQuestion();
     if (!hasUnits()) return;
     unitBox.replaceChildren();
     units().forEach(function (u) {
@@ -204,13 +187,10 @@
     if (pick.servico && !barbersFor(pick.servico).length) pick.servico = null;
     setErr("unidade", "");
     setErr("servico", "");
-    renderQuestion();
     renderServices();
   });
 
   function servicesShown() {
-    // Com mais de uma unidade, a lista só aparece depois dela (muda de uma pra outra).
-    if (hasUnits() && !pick.unidade) return [];
     if (!pick.unidade) return catalog.servicos;
     return catalog.servicos.filter(function (s) { return barbersFor(s).length > 0; });
   }
@@ -447,7 +427,7 @@
     }
   }
 
-  var FIELDS = { 1: ["unidade", "servico"], 2: ["nome"], 3: ["telefone", "email"], 4: ["nascimento"], 5: [], 6: ["hora"], 7: [] };
+  var FIELDS = { 1: ["unidade"], 2: ["servico"], 3: ["nome"], 4: ["telefone", "email"], 5: ["nascimento"], 6: [], 7: ["hora"], 8: [] };
   var RULES = {
     nome: function () { return form.elements.nome.value.trim().split(/\s+/).filter(Boolean).length < 2 ? "Escreva nome e sobrenome." : ""; },
     telefone: function () { var t = digits(phone.value); return t.length < 10 || t.length > 11 ? "Use DDD + número." : ""; },
@@ -456,7 +436,6 @@
     unidade: function () { return hasUnits() && !pick.unidade ? "Escolha a unidade." : ""; },
     servico: function () {
       if (!catalog) return catalogError ? "" : "Espere os serviços carregarem.";
-      if (hasUnits() && !pick.unidade) return "";
       return pick.servico ? "" : "Escolha um serviço.";
     },
     hora: function () { return pick.dia && pick.hora ? "" : "Escolha o dia e o horário."; },
@@ -468,11 +447,11 @@
   }
 
   function focusField(name) {
-    var target = name === "unidade" ? unitBox.querySelector("input:checked, input") || svcBox.querySelector("input:checked, input") :
+    var target = name === "unidade" ? unitBox.querySelector("input:checked, input") :
       name === "servico" ? svcBox.querySelector("input:checked, input") :
       name === "hora" ? timeBox.querySelector("input:checked, input") || dayBox.querySelector("input:checked") :
       name ? form.elements[name] : null;
-    if (!target && step === 5) target = barberBox.querySelector("input:checked");
+    if (!target && step === 6) target = barberBox.querySelector("input:checked");
     if (target && target.focus) target.focus({ preventScroll: true });
   }
 
@@ -486,7 +465,9 @@
     return firstBad;
   }
 
-  function phase(s) { return s === 1 ? 1 : s <= 4 ? 2 : s <= 6 ? 3 : 4; }
+  // Bolinhas: Unidade, Serviço (com os dados da pessoa), Horário, Confirmar.
+  function phase(s) { return s === 1 ? 1 : s <= 5 ? 2 : s <= 7 ? 3 : 4; }
+  function stepName(s) { return s === 1 ? "Unidade" : s === 2 ? "Serviço" : s <= 5 ? "Seus dados" : s <= 7 ? "Horário" : "Confirmar"; }
 
   function render(dir) {
     form.setAttribute("data-dir", dir || "next");
@@ -496,7 +477,7 @@
       steps[i].classList.remove("is-in");
       if (on) { void steps[i].offsetWidth; steps[i].classList.add("is-in"); }
     }
-    backBtn.hidden = step === 1;
+    backBtn.hidden = step === 1 || (step === 2 && !hasUnits());
     if (step === TOTAL) {
       // No celular cabe só "Confirmar": o resto some pelo CSS.
       nextLabel.replaceChildren(document.createTextNode("Confirmar"), el("span", "cad__more", " agendamento"));
@@ -505,7 +486,7 @@
     }
     var ph = phase(step);
     stepN.textContent = ph;
-    document.getElementById("step-name").textContent = ["Serviço", "Você", "Horário", "Confirmar"][ph - 1];
+    document.getElementById("step-name").textContent = stepName(step);
     bar.style.width = (step / TOTAL) * 100 + "%";
     barWrap.setAttribute("aria-valuenow", ph);
     for (var d = 0; d < dots.length; d++) {
@@ -516,10 +497,10 @@
   }
 
   function enter(s) {
-    if (s === 1) loadCatalog();
-    if (s === 5) renderBarbers();
-    if (s === 6) loadDays();
-    if (s === 7) renderSummary();
+    if (s <= 2) loadCatalog();
+    if (s === 6) renderBarbers();
+    if (s === 7) loadDays();
+    if (s === 8) renderSummary();
   }
 
   function go(to, dir, focusName) {
@@ -535,8 +516,8 @@
     focusField(focusName || FIELDS[step][0]);
   }
 
-  function nextFrom(s) { return s === 4 && !hasBarberStep() ? 6 : s + 1; }
-  function prevFrom(s) { return s === 6 && !hasBarberStep() ? 4 : s - 1; }
+  function nextFrom(s) { return s === 5 && !hasBarberStep() ? 7 : s + 1; }
+  function prevFrom(s) { return s === 7 && !hasBarberStep() ? 5 : s - 1; }
 
   // Erro some assim que a pessoa corrige o campo.
   form.addEventListener("input", function (e) {
@@ -546,7 +527,7 @@
   });
 
   backBtn.addEventListener("click", function () {
-    if (step > 1 && !sending) go(prevFrom(step), "back");
+    if (!backBtn.hidden && !sending) go(prevFrom(step), "back");
   });
 
   form.addEventListener("submit", function (e) {
@@ -556,7 +537,7 @@
     var bad = checkStep(step);
     if (bad) { focusField(bad); return; }
     if (step < TOTAL) {
-      if (step === 1 && !catalog) { geral.textContent = catalogError || "Espere os serviços carregarem."; return; }
+      if (step <= 2 && !catalog) { geral.textContent = catalogError || "Espere os serviços carregarem."; return; }
       go(nextFrom(step), "next");
       return;
     }
@@ -623,6 +604,6 @@
 
   render("next");
   steps[0].classList.remove("is-in");
-  // Primeira tela é o serviço: o catálogo carrega ao abrir a página.
+  // Primeira tela é a unidade: o catálogo carrega ao abrir a página.
   loadCatalog();
 })();
